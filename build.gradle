@@ -1,0 +1,28 @@
+plugins {
+    id 'java-library'
+    id 'com.gtnewhorizons.retrofuturagradle' version '2.0.3'
+}
+
+group = 'matsukari.kizuna'
+version = '1.0.0'
+base { archivesName = 'Kizuna-1.12.2' }
+
+java { toolchain { languageVersion = JavaLanguageVersion.of(8) } }
+tasks.withType(JavaCompile).configureEach { options.encoding = 'UTF-8' }
+
+minecraft {
+    mcVersion = '1.12.2'
+    mcpMappingChannel = 'stable'
+    mcpMappingVersion = '39'
+    injectedTags.put('VERSION', project.version)
+}
+tasks.injectTags.outputClassName.set('matsukari.kizuna.Tags')
+
+tasks.processResources {
+    inputs.property 'version', project.version
+    filesMatching('mcmod.info') { expand 'version': project.version }
+}
+
+jar {
+    manifest.attributes('FMLCorePlugin': 'matsukari.kizuna.asm.KizunaPlugin', 'FMLCorePluginContainsFMLMod': 'true', 'ForceLoadAsMod': 'true')
+}
